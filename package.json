@@ -1,0 +1,24 @@
+{
+  "name": "pronoleague",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PronoLeague — Next.js front end + NestJS API, single repo",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n back,front -c magenta,cyan \"npm:dev:back\" \"npm:dev:front\"",
+    "dev:front": "npm --prefix front run dev",
+    "dev:back": "npm --prefix back run start:dev",
+    "build": "npm run build:back && npm run build:front",
+    "build:front": "npm --prefix front run build",
+    "build:back": "npm --prefix back run build",
+    "lint": "npm --prefix front run lint && npm --prefix back run lint",
+    "test": "npm --prefix back run test",
+    "install:all": "npm install && npm --prefix front install && npm --prefix back install",
+    "format": "npm --prefix front run format --if-present && npm --prefix back run format"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
