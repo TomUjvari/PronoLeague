@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 loadEnv({ path: path.resolve(process.cwd(), "..", ".env") });
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   /* config options here */
   turbopack: {
     root: path.resolve(process.cwd()),

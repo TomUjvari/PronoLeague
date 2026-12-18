@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T16:15:04.169992Z",
+  "title": "Design System: PronoLeague",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Album Paper",
+        "canonical": "#f1eee4",
+        "tonalRamp": [
+          "#2b2822",
+          "#47433a",
+          "#646052",
+          "#86816f",
+          "#aca795",
+          "#cfcabb",
+          "#f1eee4",
+          "#fbf9f4"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#faf8f1",
+        "tonalRamp": [
+          "#2d2b26",
+          "#4a473f",
+          "#676358",
+          "#8a8578",
+          "#aeaa9c",
+          "#d2cec2",
+          "#faf8f1",
+          "#fffdf8"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c211e",
+        "tonalRamp": [
+          "#1c211e",
+          "#39403c",
+          "#5c635e",
+          "#868c87",
+          "#b4b8b4",
+          "#dadcda",
+          "#f1eee4",
+          "#fbf9f4"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Steel Blue",
+        "canonical": "#23394d",
+        "tonalRamp": [
+          "#16232f",
+          "#23394d",
+          "#3e556b",
+          "#62798e",
+          "#8fa2b3",
+          "#bcc8d3",
+          "#dfe5ea",
+          "#f2f5f7"
+        ]
+      },
+      "gold-soft": {
+        "role": "accent",
+        "displayName": "Ochre Soft",
+        "canonical": "#d9c28b",
+        "tonalRamp": [
+          "#3d3218",
+          "#5d4e2a",
+          "#806d3f",
+          "#a8925c",
+          "#c9b27e",
+          "#d9c28b",
+          "#efe6cc",
+          "#fbf6e9"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Bottle Green",
+        "canonical": "#2e5c44",
+        "tonalRamp": [
+          "#16301f",
+          "#2e5c44",
+          "#467e60",
+          "#71a48a",
+          "#a5c8b6",
+          "#cfe2d8",
+          "#e3eae1",
+          "#f4f8f5"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Brick",
+        "canonical": "#9e3e2c",
+        "tonalRamp": [
+          "#3a130b",
+          "#5f251a",
+          "#82301f",
+          "#9e3e2c",
+          "#c46a56",
+          "#dfa192",
+          "#f0dfd9",
+          "#faf3f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Landing headline only."
+      },
+      "display-section": {
+        "displayName": "Display Section",
+        "purpose": "Landing section titles and closing CTA."
+      },
+      "display-case": {
+        "displayName": "Display Case",
+        "purpose": "Case numbers, scores, points, rank tabs."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Working copy across app screens."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, meta lines, table headers, stamps."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "stamp-in",
+        "value": "0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both",
+        "purpose": "The single authored moment: the landing example's Collé stamp settles onto the page."
+      },
+      {
+        "name": "ease-standard",
+        "value": "0.15s ease",
+        "purpose": "Button and link colour transitions."
+      },
+      {
+        "name": "rail-fill",
+        "value": "0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Deadline rail width updates."
+      },
+      {
+        "name": "pulse-soft",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "Loading skeletons only; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "focusRing": {
+      "outline": "2px solid #a8823f",
+      "offset": "2px",
+      "inputGlow": "0 0 0 3px rgba(168,131,63,0.5)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action: save a prediction, sign in, create a compte.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Créer un compte</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid #1c211e;border-radius:6px;background:#23394d;color:#f1eee4;padding:.625rem 1rem;font-family:Archivo,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.06em;line-height:1.1;text-transform:uppercase;cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .1s ease}.ds-btn-primary:hover{background:#1a2c3c;color:#f1eee4}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid #a8823f;outline-offset:2px}.ds-btn-primary:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary action on paper or blue; card fill, hover ochre pale.",
+      "html": "<button class=\"ds-btn\" type=\"button\">J’ai déjà un compte</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid #1c211e;border-radius:6px;background:#faf8f1;color:#1c211e;padding:.625rem 1rem;font-family:Archivo,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.06em;line-height:1.1;text-transform:uppercase;cursor:pointer;transition:background-color .15s ease,color .15s ease}.ds-btn:hover{background:#efe6d1}.ds-btn:focus-visible{outline:2px solid #a8823f;outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Paper Button",
+      "kind": "button",
+      "refersTo": "button-paper",
+      "description": "The action on the steel-blue band: paper fill, ink text.",
+      "html": "<a class=\"ds-btn-paper\" href=\"/inscription\">Créer un compte</a>",
+      "css": ".ds-btn-paper{display:inline-flex;align-items:center;justify-content:center;border:2px solid #f1eee4;border-radius:6px;background:#f1eee4;color:#1c211e;padding:.625rem 1rem;font-family:Archivo,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}.ds-btn-paper:hover{background:#efe6d1;border-color:#efe6d1;color:#1c211e}.ds-btn-paper:focus-visible{outline:2px solid #d9c28b;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text, email, password and datetime inputs; label above, ochre focus glow.",
+      "html": "<label class=\"ds-label\" for=\"ds-email\">Adresse e-mail</label><input class=\"ds-field\" id=\"ds-email\" type=\"email\" placeholder=\"vous@exemple.fr\" />",
+      "css": ".ds-label{display:block;margin-bottom:.375rem;font-family:Archivo,system-ui,sans-serif;font-size:.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#65614f}.ds-field{width:100%;border:2px solid #1c211e;border-radius:6px;background:#faf8f1;padding:.625rem .75rem;font-family:Archivo,system-ui,sans-serif;font-size:.875rem;line-height:1.4;color:#1c211e}.ds-field::placeholder{color:#65614f;opacity:1}.ds-field:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(168,130,63,.5)}"
+    },
+    {
+      "name": "Score Input",
+      "kind": "input",
+      "description": "The two ink-framed score boxes in a match case; no spinners, selects on focus.",
+      "html": "<input class=\"ds-score\" type=\"number\" min=\"0\" max=\"99\" value=\"2\" aria-label=\"Score Marseille\" />",
+      "css": ".ds-score{width:2.75rem;height:2.625rem;border:2px solid #1c211e;border-radius:6px;background:#faf8f1;text-align:center;font-family:'Alfa Slab One',Georgia,serif;font-size:1.25rem;line-height:1;color:#1c211e;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;padding:0}.ds-score::-webkit-outer-spin-button,.ds-score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.ds-score:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(168,130,63,.5)}"
+    },
+    {
+      "name": "Fixture Case",
+      "kind": "card",
+      "refersTo": "case",
+      "description": "One fixture: numbered tab, teams and discs, score boxes, deadline rail, action.",
+      "html": "<article class=\"ds-case\"><span class=\"ds-num\">01</span><div><p class=\"ds-meta\">Ligue 1 — sam. 19 déc. · 17:00</p><p class=\"ds-case-title\">Marseille <span class=\"ds-score ds-score-static\">2</span> – <span class=\"ds-score ds-score-static\">1</span> Lyon</p><div class=\"ds-rail\"><i style=\"width:34%\"></i></div></div><button class=\"ds-btn-primary\" type=\"button\">Modifier</button></article>",
+      "css": ".ds-case{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:#faf8f1;border:2px solid #1c211e;border-radius:10px;padding:16px}.ds-meta{font-size:.6875rem;font-weight:600;letter-spacing:.085em;text-transform:uppercase;color:#65614f}.ds-case-title{font-family:Archivo,system-ui,sans-serif;font-size:18px;font-weight:700;margin-top:6px}.ds-rail{height:4px;border-radius:2px;background:#e4ded0;overflow:hidden;max-width:12rem;margin-top:8px}.ds-rail i{display:block;height:100%;background:#23394d}"
+    },
+    {
+      "name": "Number Tab",
+      "kind": "chip",
+      "refersTo": "number-tab",
+      "description": "Ochre sticker tab pinned to a case or a rank; slab numeral, 2px ink frame.",
+      "html": "<span class=\"ds-num\">01</span>",
+      "css": ".ds-num{display:grid;place-items:center;width:44px;height:44px;background:#d9c28b;border:2px solid #1c211e;border-radius:7px;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;line-height:1;color:#1c211e;flex:none}"
+    },
+    {
+      "name": "Saved Stamp",
+      "kind": "chip",
+      "refersTo": "stamp",
+      "description": "Green confirmed state on a saved prediction; 0.625rem on pen.",
+      "html": "<span class=\"ds-stamp\">Collé à 15:42</span>",
+      "css": ".ds-stamp{display:inline-block;border:1.5px solid #2e5c44;border-radius:3px;background:#e3eae1;color:#2e5c44;padding:.2rem .5rem;font-family:Archivo,system-ui,sans-serif;font-size:.6875rem;font-weight:800;letter-spacing:.08em;line-height:1.4;text-transform:uppercase;white-space:nowrap}"
+    },
+    {
+      "name": "Heading Tab",
+      "kind": "chip",
+      "description": "The only rotated element: an ochre sticker heading for a panel, used once per panel.",
+      "html": "<h2 class=\"ds-heading-tab\">Le classement</h2>",
+      "css": ".ds-heading-tab{display:inline-block;transform:rotate(-1.2deg);background:#d9c28b;border:2px solid #1c211e;border-radius:5px;padding:.125rem .7rem .0625rem;font-family:'Alfa Slab One',Georgia,serif;font-size:1.25rem;font-weight:400;line-height:1.35;color:#1c211e}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Side panel holding the standings table, barème or an admin form.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-heading-tab\">Le classement</h2><p class=\"ds-meta\">7 membres</p></section>",
+      "css": ".ds-panel{background:#faf8f1;border:2px solid #1c211e;border-radius:12px;padding:20px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L'Album de la Ligue",
+    "overview": "PronoLeague is designed as the printed football sticker album a group of friends might keep for their own league: an album-paper page, fixtures set as numbered cases with ink-framed score boxes, a league table of member vignettes, and saved predictions stamped onto the page. The app is a working tool first: navigation, fixtures, inputs and the table stay standard and immediately readable; the album is a quiet material world laid over them.\n\nThe palette was deliberately cooled down from the bright primaries of a tin-sticker album. The user's steer — \"less cartoony colours\" — settled it on earthy print inks: a single deep steel-blue field, muted ochre tabs, bottle-green stamps and brick urgency on warm album paper. Light is chosen by the physical scene (a paper album under lamp light), never dark mode.",
+    "keyCharacteristics": [
+      "Paper ground, ink frames, tinted printed inks; no gradients, no glass, no drop shadows.",
+      "One field of colour owns the top band; everything else is paper, card and rule lines.",
+      "Sticker-slot module: numbered ochre tab, ink-framed score boxes, double-ring team discs, hairline deadline rail.",
+      "Alfa Slab One for the album voice; Archivo for every working control."
+    ],
+    "rules": [
+      {
+        "name": "The Paper Owns the Ground Rule",
+        "body": "The page is always album paper; never introduce a dark theme, gradient field or glass surface to add depth. Depth is a card on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Field Rule",
+        "body": "Exactly one large colour field is allowed per screen — the steel-blue top band (and its sibling closing band on the landing page). Everything else earns colour locally: tabs, discs, stamps, one tinted row.",
+        "section": "colors"
+      },
+      {
+        "name": "The Muted Ink Rule",
+        "body": "No saturated primaries. Team badges, tabs and state colours come from the seven earthy tones above; bright toy colours are off-brand.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "Never place a small kicker label above a heading; headings start with the heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label Is Small Caps Rule",
+        "body": "Uppercase micro-type appears only on labels, meta lines, buttons, stamps and table headers — never as display voice.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep frames at 2px ink on cases, panels, fields and buttons, and 1.5px on small elements.",
+      "Do use ochre-soft tabs (#d9c28b) as the album's one repeating structural accent.",
+      "Do write all functional labels in uppercase 11px+ Archivo 700–800 with 0.06–0.09em tracking.",
+      "Do tint the current user with blue-tint and name it \"VOUS\" / \"vous\".",
+      "Do keep body copy ≥ 4.5:1 (muted #65614f on paper/card) and team codes ≥ 4.5:1 on their disc tone."
+    ],
+    "donts": [
+      "Don't add drop shadows, glass blur, gradient text, or a dark theme.",
+      "Don't use bright primaries (pure red/yellow/cobalt/lime) for badges, tabs or backgrounds; the ink set is deliberate.",
+      "Don't put a kicker label above a heading.",
+      "Don't nest a bordered card inside another panel; cases sit on the page, panels hold tables and forms.",
+      "Don't let text drop below 11px, including table headers and tags.",
+      "Don't use the heading tab more than once in a panel, or rotate any other element."
+    ]
+  }
+}

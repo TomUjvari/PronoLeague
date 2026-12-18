@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
 import { useAuth } from "@/components/auth-provider";
 import { api, ApiError } from "@/lib/api";
-import { formatDateTime, scoreLabel } from "@/lib/format";
+import { formatDateTime, plural, scoreLabel, statusLabel } from "@/lib/format";
 import type { Match } from "@/lib/types";
 
 interface ResultDraft {
@@ -109,8 +109,8 @@ function AdminContent() {
 
   if (!isAdmin) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-5 py-12">
-        <p className="text-sm text-red-600 dark:text-red-400">
+      <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
+        <p className="alert max-w-xl" role="alert">
           Cette page est réservée aux administrateurs.
         </p>
       </div>
@@ -118,17 +118,17 @@ function AdminContent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Administration</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <h1 className="font-display text-[2rem] leading-tight sm:text-[2.4rem]">Administration</h1>
+      <p className="mt-2 max-w-xl text-sm leading-6 text-inksoft">
         Créez les matchs et saisissez les scores finaux. Les points se calculent automatiquement.
       </p>
 
-      <section className="mt-8 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
-        <h2 className="text-sm font-semibold">Créer un match</h2>
-        <form onSubmit={handleCreate} className="mt-3 grid gap-3 sm:grid-cols-2">
+      <section className="panel mt-7 p-5 sm:p-6">
+        <h2 className="font-display text-[1.3rem]">Créer un match</h2>
+        <form onSubmit={handleCreate} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="competition" className="block text-xs text-zinc-500">
+            <label htmlFor="competition" className="label">
               Compétition
             </label>
             <input
@@ -136,12 +136,12 @@ function AdminContent() {
               type="text"
               value={competition}
               onChange={(event) => setCompetition(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="field"
             />
           </div>
 
           <div>
-            <label htmlFor="kickoff" className="block text-xs text-zinc-500">
+            <label htmlFor="kickoff" className="label">
               Coup d’envoi
             </label>
             <input
@@ -150,12 +150,12 @@ function AdminContent() {
               required
               value={kickoff}
               onChange={(event) => setKickoff(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="field"
             />
           </div>
 
           <div>
-            <label htmlFor="homeTeam" className="block text-xs text-zinc-500">
+            <label htmlFor="homeTeam" className="label">
               Équipe à domicile
             </label>
             <input
@@ -166,12 +166,12 @@ function AdminContent() {
               maxLength={60}
               value={homeTeam}
               onChange={(event) => setHomeTeam(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="field"
             />
           </div>
 
           <div>
-            <label htmlFor="awayTeam" className="block text-xs text-zinc-500">
+            <label htmlFor="awayTeam" className="label">
               Équipe à l’extérieur
             </label>
             <input
@@ -182,59 +182,86 @@ function AdminContent() {
               maxLength={60}
               value={awayTeam}
               onChange={(event) => setAwayTeam(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="field"
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              disabled={creating}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
-            >
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <button type="submit" disabled={creating} className="btn btn-primary">
               {creating ? "Création…" : "Créer le match"}
             </button>
-            {createMessage && <span className="ml-3 text-xs text-zinc-500">{createMessage}</span>}
+            {createMessage && (
+              <p className="text-[13px] font-semibold text-inksoft" role="status">
+                {createMessage}
+              </p>
+            )}
           </div>
         </form>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Saisir les résultats</h2>
+      <section className="mt-9">
+        <h2 className="font-display text-[1.45rem]">Saisir les résultats</h2>
 
-        {!loaded && <p className="mt-3 text-sm text-zinc-500">Chargement des matchs…</p>}
-        {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
-        {resultError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{resultError}</p>}
+        {!loaded && (
+          <div className="mt-4 space-y-3" aria-hidden="true">
+            {[0, 1].map((item) => (
+              <div key={item} className="case flex items-center gap-4 p-4">
+                <div className="skeleton h-11 w-11 rounded-[7px]" />
+                <div className="flex-1 space-y-2">
+                  <div className="skeleton h-4 w-52" />
+                  <div className="skeleton h-3 w-36" />
+                </div>
+              </div>
+            ))}
+            <span className="sr-only">Chargement des matchs…</span>
+          </div>
+        )}
+        {error && (
+          <p className="alert mt-4" role="alert">
+            {error}
+          </p>
+        )}
+        {resultError && (
+          <p className="alert mt-4" role="alert">
+            {resultError}
+          </p>
+        )}
 
-        <ul className="mt-3 space-y-3">
-          {matches.map((match) => {
+        <ul className="mt-4 space-y-3">
+          {matches.map((match, index) => {
             const values = results[match.id] ?? { home: "", away: "" };
             const isSaving = savingResult === match.id;
 
             return (
-              <li
-                key={match.id}
-                className="rounded-2xl border border-zinc-200 p-4 text-sm dark:border-zinc-800"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
-                  <span>
-                    {match.competition ? `${match.competition} · ` : ""}
-                    {formatDateTime(match.kickoffAt)}
+              <li key={match.id} className="case p-4">
+                <div className="flex flex-wrap items-start gap-3 sm:gap-4">
+                  <span className="num-tab h-11 w-11 text-[17px]" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span>
-                    {match.status === "finished"
-                      ? `Score final : ${scoreLabel(match.homeScore ?? 0, match.awayScore ?? 0)}`
-                      : match.status === "live"
-                        ? "En cours"
-                        : "À venir"}
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="meta">
+                        {match.competition ? `${match.competition} — ` : ""}
+                        {formatDateTime(match.kickoffAt)}
+                      </span>
+                      <span className="rounded-[3px] border-[1.5px] border-rule bg-paper px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-muted">
+                        {statusLabel(match.status)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[16px] font-bold leading-snug sm:text-[18px]">
+                      {match.homeTeam} <span className="font-normal text-muted">—</span>{" "}
+                      {match.awayTeam}
+                    </p>
+                    <p className="meta mt-1">
+                      {plural(match.predictionsCount, "pronostic")} ·{" "}
+                      {match.status === "finished"
+                        ? `Score final : ${scoreLabel(match.homeScore ?? 0, match.awayScore ?? 0)}`
+                        : "Résultat à saisir"}
+                    </p>
+                  </div>
                 </div>
 
-                <p className="mt-2 font-medium">
-                  {match.homeTeam} — {match.awayTeam}
-                </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2.5 sm:pl-[60px]">
                   <input
                     type="number"
                     min={0}
@@ -248,9 +275,11 @@ function AdminContent() {
                         [match.id]: { ...values, home: event.target.value },
                       }))
                     }
-                    className="w-16 rounded-lg border border-zinc-300 px-2 py-1 text-center dark:border-zinc-700 dark:bg-zinc-900"
+                    className="score-input"
                   />
-                  <span className="text-zinc-400">—</span>
+                  <span className="font-display text-[17px]" aria-hidden="true">
+                    –
+                  </span>
                   <input
                     type="number"
                     min={0}
@@ -264,19 +293,16 @@ function AdminContent() {
                         [match.id]: { ...values, away: event.target.value },
                       }))
                     }
-                    className="w-16 rounded-lg border border-zinc-300 px-2 py-1 text-center dark:border-zinc-700 dark:bg-zinc-900"
+                    className="score-input"
                   />
                   <button
                     type="button"
                     onClick={() => handleResult(match)}
                     disabled={isSaving}
-                    className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+                    className="btn btn-primary"
                   >
                     {isSaving ? "Enregistrement…" : match.status === "finished" ? "Corriger" : "Enregistrer"}
                   </button>
-                  <span className="text-xs text-zinc-500">
-                    {match.predictionsCount} pronostic{match.predictionsCount > 1 ? "s" : ""}
-                  </span>
                 </div>
               </li>
             );

@@ -1,17 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { formatDateTime, pointsLabel, scoreLabel, statusClasses, statusLabel } from "@/lib/format";
+import {
+  formatDateTime,
+  formatTime,
+  initials,
+  pointsLabel,
+  scoreLabel,
+  statusLabel,
+  teamCode,
+  teamTone,
+  timeLeft,
+} from "@/lib/format";
 import type { Match, PublicPrediction } from "@/lib/types";
 
 interface MatchCardProps {
   match: Match;
+  index?: number;
   onUpdated?: (match: Match) => void;
   showPredictionForm?: boolean;
 }
 
-export function MatchCard({ match, onUpdated, showPredictionForm = true }: MatchCardProps) {
+/** Minute-bucket clock; null during SSR so the first paint stays stable. */
+function useClock(): number | null {
+  return useSyncExternalStore(
+    (onChange) => {
+      const timer = window.setInterval(onChange, 30_000);
+      return () => window.clearInterval(timer);
+    },
+    () => Math.floor(Date.now() / 60_000) * 60_000,
+    () => null,
+  );
+}
+
+export function MatchCard({ match, index = 1, onUpdated, showPredictionForm = true }: MatchCardProps) {
   const [homeScore, setHomeScore] = useState(match.myPrediction?.homeScore ?? 0);
   const [awayScore, setAwayScore] = useState(match.myPrediction?.awayScore ?? 0);
   const [saving, setSaving] = useState(false);
@@ -21,6 +44,9 @@ export function MatchCard({ match, onUpdated, showPredictionForm = true }: Match
   const [predictions, setPredictions] = useState<PublicPrediction[] | null>(null);
   const [loadingPredictions, setLoadingPredictions] = useState(false);
   const [predictionsError, setPredictionsError] = useState<string | null>(null);
+
+  // Client clock for the deadline rail; null during SSR so the first paint stays stable.
+  const now = useClock();
 
   // Derive local inputs from the server snapshot during render (no effect needed).
   const [snapshot, setSnapshot] = useState({
@@ -71,120 +97,214 @@ export function MatchCard({ match, onUpdated, showPredictionForm = true }: Match
   }
 
   const finished = match.status === "finished";
+  const homeTone = teamTone(match.homeTeam);
+  const awayTone = teamTone(match.awayTeam);
+  const remaining = now !== null && !finished ? timeLeft(match.kickoffAt, now) : null;
+  const myPoints = match.myPrediction?.points ?? null;
+  const pointsClass =
+    myPoints === 3 ? "font-bold text-green" : myPoints === 1 ? "font-bold text-ink" : "text-muted";
 
   return (
-    <article className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
-        <span>
-          {match.competition ? `${match.competition} · ` : ""}
-          {formatDateTime(match.kickoffAt)}
-        </span>
-        <span className={`rounded-full px-2 py-0.5 font-medium ${statusClasses(match.status)}`}>
-          {statusLabel(match.status)}
-        </span>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="flex-1 text-right text-sm font-medium sm:text-base">{match.homeTeam}</p>
-
-        {finished ? (
-          <p className="rounded-lg bg-zinc-900 px-3 py-1 text-base font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-            {scoreLabel(match.homeScore ?? 0, match.awayScore ?? 0)}
-          </p>
-        ) : (
-          <span className="text-xs text-zinc-400">vs</span>
-        )}
-
-        <p className="flex-1 text-sm font-medium sm:text-base">{match.awayTeam}</p>
-      </div>
-
-      {match.predictionOpen && showPredictionForm && (
-        <form
-          onSubmit={handleSave}
-          className="mt-4 flex flex-wrap items-end gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-900"
+    <article className="case p-3 sm:p-4">
+      <form
+        onSubmit={handleSave}
+        className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:gap-x-4"
+      >
+        <div
+          className="num-tab h-9 w-9 text-[15px] sm:h-11 sm:w-11 sm:text-[18px]"
+          aria-hidden="true"
         >
-          <div>
-            <label className="block text-xs text-zinc-500" htmlFor={`home-${match.id}`}>
-              Score {match.homeTeam}
-            </label>
-            <input
-              id={`home-${match.id}`}
-              type="number"
-              min={0}
-              max={99}
-              value={homeScore}
-              onChange={(event) => setHomeScore(Number(event.target.value))}
-              className="mt-1 w-16 rounded-lg border border-zinc-300 px-2 py-1 text-center dark:border-zinc-700 dark:bg-zinc-900"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-zinc-500" htmlFor={`away-${match.id}`}>
-              Score {match.awayTeam}
-            </label>
-            <input
-              id={`away-${match.id}`}
-              type="number"
-              min={0}
-              max={99}
-              value={awayScore}
-              onChange={(event) => setAwayScore(Number(event.target.value))}
-              className="mt-1 w-16 rounded-lg border border-zinc-300 px-2 py-1 text-center dark:border-zinc-700 dark:bg-zinc-900"
-            />
-          </div>
+          {String(index).padStart(2, "0")}
+        </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {saving ? "Enregistrement…" : match.myPrediction ? "Modifier" : "Pronostiquer"}
-          </button>
-
-          {match.myPrediction && (
-            <span className="text-xs text-zinc-500">
-              Votre pronostic : {scoreLabel(match.myPrediction.homeScore, match.myPrediction.awayScore)}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="meta">
+              {match.competition ? `${match.competition} — ` : ""}
+              {formatDateTime(match.kickoffAt)}
             </span>
+            {match.status === "live" && (
+              <span className="rounded-[3px] border-[1.5px] border-red bg-red-tint px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-red">
+                En cours
+              </span>
+            )}
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-2 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+              <span className="truncate text-[14px] font-bold sm:text-[18px]">{match.homeTeam}</span>
+              <span
+                className="disc disc-sm-hide h-9 w-9 text-[11px]"
+                style={{ background: homeTone.bg, color: homeTone.fg }}
+                aria-hidden="true"
+              >
+                {teamCode(match.homeTeam)}
+              </span>
+            </div>
+
+            {finished ? (
+              <p
+                className="score-final"
+                aria-label={`Score final : ${scoreLabel(match.homeScore ?? 0, match.awayScore ?? 0)}`}
+              >
+                {scoreLabel(match.homeScore ?? 0, match.awayScore ?? 0)}
+              </p>
+            ) : match.predictionOpen && showPredictionForm ? (
+              <div className="flex items-center gap-1.5">
+                <label htmlFor={`home-${match.id}`} className="sr-only">
+                  Score {match.homeTeam}
+                </label>
+                <input
+                  id={`home-${match.id}`}
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={99}
+                  value={homeScore}
+                  onChange={(event) => setHomeScore(Number(event.target.value))}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="score-input"
+                />
+                <span className="font-display text-[17px]" aria-hidden="true">
+                  –
+                </span>
+                <label htmlFor={`away-${match.id}`} className="sr-only">
+                  Score {match.awayTeam}
+                </label>
+                <input
+                  id={`away-${match.id}`}
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={99}
+                  value={awayScore}
+                  onChange={(event) => setAwayScore(Number(event.target.value))}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="score-input"
+                />
+              </div>
+            ) : (
+              <span className="font-display text-[17px] text-muted" aria-hidden="true">
+                –
+              </span>
+            )}
+
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span
+                className="disc disc-sm-hide h-9 w-9 text-[11px]"
+                style={{ background: awayTone.bg, color: awayTone.fg }}
+                aria-hidden="true"
+              >
+                {teamCode(match.awayTeam)}
+              </span>
+              <span className="truncate text-[14px] font-bold sm:text-[18px]">{match.awayTeam}</span>
+            </div>
+          </div>
+
+          {match.predictionOpen && remaining && (
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className={`rail w-28 sm:w-48 ${remaining.urgent ? "urgent" : ""}`} aria-hidden="true">
+                <i style={{ width: `${remaining.pct}%` }} />
+              </div>
+              <span
+                className={`text-[11px] font-semibold ${remaining.urgent ? "text-red" : "text-muted"}`}
+              >
+                {remaining.label}
+              </span>
+            </div>
           )}
-        </form>
+        </div>
+
+        <div className="col-start-2 mt-2.5 flex flex-wrap items-center gap-2 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end sm:justify-center">
+          {match.predictionOpen && showPredictionForm ? (
+            <>
+              {match.myPrediction && (
+                <span className="stamp">
+                  {match.myPrediction.updatedAt
+                    ? `Collé à ${formatTime(match.myPrediction.updatedAt)}`
+                    : "Collé"}
+                </span>
+              )}
+              <button
+                type="submit"
+                disabled={saving}
+                className={`btn ${match.myPrediction ? "" : "btn-primary"}`}
+              >
+                {saving ? "Enregistrement…" : match.myPrediction ? "Modifier" : "Enregistrer"}
+              </button>
+            </>
+          ) : (
+            !finished && (
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                {statusLabel(match.status)}
+              </span>
+            )
+          )}
+        </div>
+      </form>
+
+      {saved && <p className="mt-2 sm:pl-[60px] text-xs font-semibold text-green">Pronostic enregistré.</p>}
+      {error && (
+        <p className="alert mt-2" role="alert">
+          {error}
+        </p>
       )}
 
       {!match.predictionOpen && (
-        <div className="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-900">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-zinc-500">
-              {match.myPrediction
-                ? `Votre pronostic : ${scoreLabel(match.myPrediction.homeScore, match.myPrediction.awayScore)} · ${pointsLabel(match.myPrediction.points)}`
-                : "Vous n’avez pas pronostiqué ce match."}
-            </span>
+        <div className="mt-3 border-t border-rule pt-3 sm:mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] text-inksoft">
+              {match.myPrediction ? (
+                <>
+                  Votre pronostic :{" "}
+                  <b className="font-bold text-ink">
+                    {scoreLabel(match.myPrediction.homeScore, match.myPrediction.awayScore)}
+                  </b>{" "}
+                  · <span className={pointsClass}>{pointsLabel(myPoints)}</span>
+                </>
+              ) : (
+                "Vous n’avez pas pronostiqué ce match."
+              )}
+            </p>
 
             <button
               type="button"
               onClick={togglePredictions}
               disabled={loadingPredictions}
-              className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+              className="btn btn-sm btn-ghost"
             >
-              {predictions ? "Masquer" : "Voir les pronostics"}
+              {loadingPredictions ? "Chargement…" : predictions ? "Masquer" : "Voir les pronostics"}
               {match.predictionsCount > 0 ? ` (${match.predictionsCount})` : ""}
             </button>
           </div>
 
           {predictionsError && (
-            <p className="mt-2 text-xs text-red-600 dark:text-red-400">{predictionsError}</p>
+            <p className="alert mt-2" role="alert">
+              {predictionsError}
+            </p>
           )}
 
           {predictions && (
-            <ul className="mt-2 divide-y divide-zinc-100 text-sm dark:divide-zinc-900">
+            <ul className="mt-2 divide-y divide-rule text-sm">
               {predictions.length === 0 && (
-                <li className="py-2 text-xs text-zinc-500">Aucun pronostic enregistré.</li>
+                <li className="py-2 text-xs text-muted">Aucun pronostic enregistré.</li>
               )}
               {predictions.map((prediction) => (
-                <li key={prediction.userId} className="flex items-center justify-between py-1.5">
-                  <span>{prediction.name}</span>
-                  <span className="flex items-center gap-3 text-zinc-600 dark:text-zinc-400">
-                    <span className="font-mono">
+                <li key={prediction.userId} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span
+                      className="disc h-7 w-7 bg-blue-tint text-[11px] text-blue"
+                      aria-hidden="true"
+                    >
+                      {initials(prediction.name)}
+                    </span>
+                    {prediction.name}
+                  </span>
+                  <span className="flex items-center gap-3 text-inksoft">
+                    <span className="font-display text-[15px] text-ink">
                       {scoreLabel(prediction.homeScore, prediction.awayScore)}
                     </span>
-                    <span className="text-xs">{pointsLabel(prediction.points)}</span>
+                    <span className="w-24 text-right text-xs">{pointsLabel(prediction.points)}</span>
                   </span>
                 </li>
               ))}
@@ -192,11 +312,6 @@ export function MatchCard({ match, onUpdated, showPredictionForm = true }: Match
           )}
         </div>
       )}
-
-      {saved && (
-        <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">Pronostic enregistré.</p>
-      )}
-      {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
     </article>
   );
 }

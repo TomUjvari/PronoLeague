@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
+import { IconCheck, IconCopy } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
+import { plural } from "@/lib/format";
 import type { League } from "@/lib/types";
 
 function LiguesContent() {
@@ -84,110 +86,145 @@ function LiguesContent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Mes ligues</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+      <h1 className="font-display text-[2rem] leading-tight sm:text-[2.4rem]">Mes ligues</h1>
+      <p className="mt-2 max-w-xl text-sm leading-6 text-inksoft">
         Créez une ligue pour vos amis, ou rejoignez-en une avec un code d’invitation.
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <form
-          onSubmit={handleCreate}
-          className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
-        >
-          <h2 className="text-sm font-semibold">Créer une ligue</h2>
-          <input
-            type="text"
-            required
-            minLength={3}
-            maxLength={60}
-            placeholder="Nom de la ligue"
-            value={newName}
-            onChange={(event) => setNewName(event.target.value)}
-            className="mt-3 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
-          >
-            Créer
-          </button>
+      <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <form onSubmit={handleCreate} className="panel p-5">
+          <h2 className="font-display text-[1.25rem] leading-none">Créer une ligue</h2>
+          <label htmlFor="league-name" className="label mt-4">
+            Nom de la ligue
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="league-name"
+              type="text"
+              required
+              minLength={3}
+              maxLength={60}
+              placeholder="Les Copains du Mardi"
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+              className="field"
+            />
+            <button type="submit" disabled={busy} className="btn btn-primary shrink-0">
+              Créer
+            </button>
+          </div>
         </form>
 
-        <form
-          onSubmit={handleJoin}
-          className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
-        >
-          <h2 className="text-sm font-semibold">Rejoindre une ligue</h2>
-          <input
-            type="text"
-            required
-            minLength={4}
-            maxLength={16}
-            placeholder="Code d’invitation"
-            value={joinCode}
-            onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-            className="mt-3 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm uppercase dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-3 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium transition-colors hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-900"
-          >
-            Rejoindre
-          </button>
+        <form onSubmit={handleJoin} className="panel p-5">
+          <h2 className="font-display text-[1.25rem] leading-none">Rejoindre une ligue</h2>
+          <label htmlFor="league-code" className="label mt-4">
+            Code d’invitation
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="league-code"
+              type="text"
+              required
+              minLength={4}
+              maxLength={16}
+              placeholder="K7M2QX9B"
+              value={joinCode}
+              onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+              className="field field-code"
+            />
+            <button type="submit" disabled={busy} className="btn shrink-0">
+              Rejoindre
+            </button>
+          </div>
         </form>
       </div>
 
-      {formError && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{formError}</p>}
+      {formError && (
+        <p className="alert mt-4" role="alert">
+          {formError}
+        </p>
+      )}
 
-      <section className="mt-10">
-        {!loaded && <p className="text-sm text-zinc-500">Chargement de vos ligues…</p>}
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <section className="mt-10" aria-label="Vos ligues">
+        <h2 className="font-display text-[1.45rem]">Vos ligues</h2>
+
+        {!loaded && (
+          <div className="mt-4 space-y-3" aria-hidden="true">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="case flex items-center gap-4 p-4">
+                <div className="skeleton h-11 w-11 rounded-[7px]" />
+                <div className="flex-1 space-y-2">
+                  <div className="skeleton h-4 w-44" />
+                  <div className="skeleton h-3 w-24" />
+                </div>
+                <div className="skeleton hidden h-8 w-36 sm:block" />
+              </div>
+            ))}
+            <span className="sr-only">Chargement de vos ligues…</span>
+          </div>
+        )}
+
+        {error && (
+          <p className="alert mt-4" role="alert">
+            {error}
+          </p>
+        )}
 
         {loaded && !error && leagues.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
+          <p className="mt-4 rounded-[10px] border-2 border-dashed border-rule bg-card px-5 py-6 text-sm leading-6 text-inksoft">
             Vous n’avez encore aucune ligue. Créez-en une ci-dessus, ou demandez le code
             d’invitation à un ami.
           </p>
         )}
 
-        <ul className="grid gap-3">
-          {leagues.map((league) => (
-            <li key={league.id} className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <Link href={`/ligues/${league.id}`} className="font-medium hover:underline">
-                    {league.name}
-                  </Link>
-                  <p className="text-xs text-zinc-500">
-                    {league.memberCount} {league.memberCount > 1 ? "membres" : "membre"}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs tracking-widest dark:bg-zinc-900">
-                    {league.inviteCode}
+        {loaded && leagues.length > 0 && (
+          <ul className="mt-4 grid grid-cols-1 gap-3">
+            {leagues.map((league, index) => (
+              <li key={league.id} className="case p-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                  <span className="num-tab h-11 w-11 text-[17px]" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => copyCode(league)}
-                    className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-                  >
-                    {copied === league.id ? "Copié !" : "Copier"}
-                  </button>
-                  <Link
-                    href={`/ligues/${league.id}`}
-                    className="rounded-lg bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  >
-                    Classement
-                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/ligues/${league.id}`}
+                      className="font-display text-[1.25rem] leading-tight hover:underline"
+                    >
+                      {league.name}
+                    </Link>
+                    <p className="meta mt-1">{plural(league.memberCount, "membre")}</p>
+                  </div>
+
+                  <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                    <span className="code-slip flex items-center gap-2 px-2.5 py-1.5">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                        Code
+                      </span>
+                      <span className="text-[0.8125rem] font-bold tracking-[0.14em]">
+                        {league.inviteCode}
+                      </span>
+                    </span>
+                    <button type="button" onClick={() => copyCode(league)} className="btn btn-sm">
+                      {copied === league.id ? (
+                        <>
+                          <IconCheck className="h-3.5 w-3.5" /> Copié
+                        </>
+                      ) : (
+                        <>
+                          <IconCopy className="h-3.5 w-3.5" /> Copier
+                        </>
+                      )}
+                    </button>
+                    <Link href={`/ligues/${league.id}`} className="btn btn-sm btn-primary">
+                      Classement
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

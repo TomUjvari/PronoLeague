@@ -17,12 +17,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, [loading, user, router]);
 
   if (loading) {
-    return <p className="px-5 py-16 text-center text-sm text-zinc-500">Chargement…</p>;
+    return <p className="px-4 py-16 text-center text-sm text-muted">Chargement…</p>;
   }
 
   if (!user) {
     return (
-      <p className="px-5 py-16 text-center text-sm text-zinc-500">
+      <p className="px-4 py-16 text-center text-sm text-muted">
         Redirection vers la page de connexion…
       </p>
     );
