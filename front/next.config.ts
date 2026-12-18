@@ -8,8 +8,6 @@ loadEnv({ path: path.resolve(process.cwd(), "..", ".env") });
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     root: path.resolve(process.cwd()),
     rules: {
