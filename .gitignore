@@ -36,3 +36,9 @@ desktop.ini
 # Misc
 .cache/
 tmp/
+
+# SQLite
+data/
+*.db
+*.db-wal
+*.db-shm
